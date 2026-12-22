@@ -1,0 +1,48 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: wa_gateway_api
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "3000:3000"
+    volumes:
+      - wa_sessions_data:/app/storage/wa-sessions
+    networks:
+      - default
+      - mariadb_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/v1/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: wa_gateway_web
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - RUNNING_IN_DOCKER=true
+      - API_URL=http://api:3000
+      - PORT=4173
+      - ORIGIN=${ORIGIN:-http://127.0.0.1:4173}
+    ports:
+      - "4173:4173"
+    depends_on:
+      - api
+    networks:
+      - default
+
+volumes:
+  wa_sessions_data:
+    driver: local
+
+networks:
+  mariadb_network:
+    external: true
+

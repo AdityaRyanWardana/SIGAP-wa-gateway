@@ -1,0 +1,24 @@
+{
+  "name": "wa-gateway",
+  "version": "1.2.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun --parallel --filter '*' dev",
+    "dev:api": "bun --filter @wa-gateway/api dev",
+    "dev:web": "bun --filter @wa-gateway/web dev",
+    "build": "bun --filter @wa-gateway/web build",
+    "typecheck": "bun --filter @wa-gateway/shared typecheck && bun --filter @wa-gateway/api typecheck && bun --filter @wa-gateway/web typecheck",
+    "test": "bun --filter @wa-gateway/api test && bun --filter @wa-gateway/web test",
+    "test:api": "bun --filter @wa-gateway/api test",
+    "test:web": "bun --filter @wa-gateway/web test",
+    "db:generate": "bun --filter @wa-gateway/api db:generate",
+    "db:migrate": "bun --filter @wa-gateway/api db:migrate",
+    "db:push": "bun --filter @wa-gateway/api db:push",
+    "db:seed": "bun --filter @wa-gateway/api seed"
+  }
+}
+

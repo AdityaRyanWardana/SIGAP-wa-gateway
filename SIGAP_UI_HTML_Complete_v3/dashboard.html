@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <title>Dashboard Utama — SIGAP — Sistem Gateway Alarm &amp; Pesan</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'gold-accent': '#D4A017',
+            'gold-container': '#FEF3C7',
+            'on-gold-container': '#785300',
+            'emerald-status': '#16A34A',
+            'emerald-container': '#DCFCE7',
+            'on-emerald-container': '#14532D',
+            'amber-status': '#D97706',
+            'amber-container': '#FEF3C7',
+            'on-amber-container': '#78350F',
+            'sky-start': '#EBF4FF',
+            'sky-end': '#F8FAFC',
+            'navy-brand': '#13233A',
+            'light-primary': '#13233A',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#D5E3FF',
+            'light-on-primary-container': '#0B1C33',
+            'light-secondary': '#795900',
+            'light-on-secondary': '#FFFFFF',
+            'light-secondary-container': '#FFEFD5',
+            'light-on-secondary-container': '#5C4300',
+            'light-tertiary': '#006E2D',
+            'light-on-tertiary': '#FFFFFF',
+            'light-tertiary-container': '#DCFCE7',
+            'light-on-tertiary-container': '#003914',
+            'light-error': '#BA1A1A',
+            'light-on-error': '#FFFFFF',
+            'light-error-container': '#FFDAD6',
+            'light-on-error-container': '#93000A',
+            'light-background': '#F8FAFC',
+            'light-on-background': '#0F172A',
+            'light-surface': '#FFFFFF',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F8FAFC',
+            'light-surface-container': '#F1F5F9',
+            'light-surface-container-high': '#E2E8F0',
+            'light-on-surface': '#0F172A',
+            'light-on-surface-variant': '#475569',
+            'light-outline': '#64748B',
+            'light-outline-variant': '#CBD5E1',
+            'dark-primary': '#B7C7E5',
+            'dark-on-primary': '#0B1C33',
+            'dark-primary-container': '#1E3A5F',
+            'dark-on-primary-container': '#D5E3FF',
+            'dark-secondary': '#F6BE39',
+            'dark-on-secondary': '#402D00',
+            'dark-secondary-container': '#5C4300',
+            'dark-on-secondary-container': '#FFEFD5',
+            'dark-tertiary': '#62DF7D',
+            'dark-on-tertiary': '#003914',
+            'dark-tertiary-container': '#005320',
+            'dark-on-tertiary-container': '#C5FFC8',
+            'dark-error': '#FFB4AB',
+            'dark-on-error': '#690005',
+            'dark-error-container': '#93000A',
+            'dark-on-error-container': '#FFDAD6',
+            'dark-background': '#0B1320',
+            'dark-on-background': '#F1F5F9',
+            'dark-surface': '#13233A',
+            'dark-surface-bright': '#1E3250',
+            'dark-surface-container-lowest': '#09101B',
+            'dark-surface-container-low': '#111D30',
+            'dark-surface-container': '#16253C',
+            'dark-surface-container-high': '#1E314D',
+            'dark-on-surface': '#F1F5F9',
+            'dark-on-surface-variant': '#9FACBF',
+            'dark-outline': '#64748B',
+            'dark-outline-variant': '#334155',
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '20px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'section': '24px',
+          },
+          fontFamily: {
+            'display': ['"Red Hat Text"', 'sans-serif'],
+            'headline': ['"Red Hat Text"', 'sans-serif'],
+            'title': ['"Red Hat Text"', 'sans-serif'],
+            'body': ['"Instrument Sans"', 'sans-serif'],
+            'label': ['"Instrument Sans"', 'sans-serif'],
+            'mono': ['"Spline Sans Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'headline-lg': ['26px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+            'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '600' }],
+            'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Text:wght@500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) window.lucide.createIcons();
+      const savedTheme = localStorage.getItem('sigap_theme') || 'glass';
+      if (typeof setThemeMode === 'function') setThemeMode(savedTheme);
+    });
+  </script>
+</head>
+<body class="bg-gradient-to-br from-sky-start to-sky-end dark:from-dark-background dark:to-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface font-body antialiased min-h-screen">
+  <div class="min-h-screen flex flex-col">
+    <header class="sticky top-0 z-40 bg-light-surface/85 dark:bg-dark-surface/90 backdrop-blur-md border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+      <div class="max-w-7xl mx-auto px-gutter-md h-16 flex items-center justify-between gap-gutter-sm">
+        <a href="dashboard.html" class="flex items-center gap-gutter-sm shrink-0">
+          <div class="w-9 h-9 rounded-md bg-light-primary dark:bg-dark-primary flex items-center justify-center shadow-sm border border-gold-accent/40">
+            <svg viewBox="0 0 48 48" class="w-5 h-5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M10 16C7.5 19.5 7.5 24.5 10 28" stroke="#D4A017" stroke-width="2.5" stroke-linecap="round"></path>
+              <path d="M38 16C40.5 19.5 40.5 24.5 38 28" stroke="#D4A017" stroke-width="2.5" stroke-linecap="round"></path>
+              <path d="M24 10C18.5 10 15 14 15 19.5V26L12.5 29.5C12 30.2 12.5 31 13.3 31H34.7C35.5 31 36 30.2 35.5 29.5L33 26V19.5C33 14 29.5 10 24 10Z" stroke="#D4A017" stroke-width="2.6" stroke-linejoin="round"></path>
+              <path d="M21 34C21.5 35.7 22.6 37 24 37C25.4 37 26.5 35.7 27 34" stroke="#D4A017" stroke-width="2.6" stroke-linecap="round"></path>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-light-primary dark:text-dark-primary tracking-tight leading-none">SIGAP</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">Gateway Alarm</span>
+          </div>
+        </a>
+
+        <nav aria-label="Navigasi Utama" class="hidden lg:flex items-center gap-gutter-sm shrink-0">
+          <a href="dashboard.html" aria-current="page" class="relative py-gutter-md px-gutter-xs text-light-primary dark:text-dark-primary border-b-2 border-light-primary dark:border-dark-primary shrink-0"><span class="text-label-md">Dashboard</span></a><a href="sesi-whatsapp.html" class="py-gutter-md px-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary transition-colors shrink-0"><span class="text-label-md">Sesi WhatsApp</span></a><a href="antrean-anti-ban.html" class="py-gutter-md px-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary transition-colors shrink-0"><span class="text-label-md">Antrean &amp; Anti-Ban</span></a><a href="api-webhook.html" class="py-gutter-md px-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary transition-colors shrink-0"><span class="text-label-md">API &amp; Webhook</span></a><a href="template-pesan.html" class="py-gutter-md px-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary transition-colors shrink-0"><span class="text-label-md">Template Pesan</span></a><a href="log-pesan.html" class="py-gutter-md px-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary transition-colors shrink-0"><span class="text-label-md">Log Pesan</span></a>
+          <div class="relative inline-block shrink-0">
+            <button id="btn-akses" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu-akses" onclick="toggleDropdown('btn-akses','menu-akses')" class="inline-flex items-center gap-gutter-xs py-gutter-sm px-gutter-xs rounded-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary hover:bg-light-surface-container/60 dark:hover:bg-dark-surface-container/60 transition-colors">
+              <span class="text-label-md">Akses</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+            </button>
+            <ul role="menu" id="menu-akses" hidden class="absolute left-0 mt-gutter-xs w-48 bg-light-surface/95 dark:bg-dark-surface-container/95 backdrop-blur-md border border-light-outline-variant/60 dark:border-dark-outline-variant/60 rounded-md shadow-lg py-gutter-xs z-50">
+              <li role="menuitem"><a href="pengguna.html" class="block px-gutter-md py-gutter-sm hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high text-body-md">Pengguna</a></li>
+              <li role="menuitem"><a href="peran-akses.html" class="block px-gutter-md py-gutter-sm hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high text-body-md">Peran &amp; Akses</a></li>
+              <li role="menuitem"><a href="daftar-akses.html" class="block px-gutter-md py-gutter-sm hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high text-body-md">Daftar Akses</a></li>
+            </ul>
+          </div>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <div class="hidden sm:inline-flex items-center bg-light-surface-container/80 dark:bg-dark-surface-container/80 border border-light-outline-variant/60 dark:border-dark-outline-variant/60 rounded-full p-gutter-xs gap-gutter-xs shrink-0">
+            <button type="button" onclick="setThemeMode('glass')" id="theme-btn-glass" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface dark:bg-dark-surface-bright text-light-primary dark:text-dark-primary shadow-sm transition-colors"><span class="text-label-sm">Serindit Glass</span></button>
+            <button type="button" onclick="setThemeMode('light')" id="theme-btn-light" class="px-gutter-sm py-gutter-xs rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary transition-colors"><span class="text-label-sm">Terang</span></button>
+            <button type="button" onclick="setThemeMode('dark')" id="theme-btn-dark" class="px-gutter-sm py-gutter-xs rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary transition-colors"><span class="text-label-sm">Gelap</span></button>
+          </div>
+
+          <div class="relative pl-gutter-sm border-l border-light-outline-variant/50 dark:border-dark-outline-variant/50 shrink-0">
+            <button id="btn-profile" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu-profile" onclick="toggleDropdown('btn-profile','menu-profile')" class="flex items-center gap-gutter-xs rounded-full pr-gutter-xs py-gutter-xs hover:bg-light-surface-container/60 dark:hover:bg-dark-surface-container/60 transition-colors">
+              <div class="w-8 h-8 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center border border-gold-accent/50 shrink-0"><span class="text-label-md">AU</span></div>
+              <span class="text-label-md text-light-primary dark:text-dark-on-surface hidden md:inline">Administrator Utama</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-light-on-surface-variant"></i>
+            </button>
+
+            <div id="menu-profile" role="menu" hidden class="absolute right-0 mt-gutter-sm w-64 bg-light-surface/95 dark:bg-dark-surface-container/95 backdrop-blur-xl border border-light-outline-variant/70 dark:border-dark-outline-variant/70 rounded-lg shadow-xl overflow-hidden z-50">
+              <div class="p-gutter-md border-b border-light-outline-variant/50 dark:border-dark-outline-variant/50 bg-light-surface-container-low/70 dark:bg-dark-surface-container-low/70 flex flex-col gap-gutter-xs">
+                <span class="text-label-lg text-light-primary dark:text-dark-on-surface">Administrator Utama</span>
+                <span class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">admin@sigap.local</span>
+                <div class="pt-gutter-xs"><span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-gold-container/80 text-on-gold-container border border-gold-accent/30 text-label-sm">ADMINISTRATOR UTAMA</span></div>
+              </div>
+              <ul class="py-gutter-xs">
+                <li><button type="button" onclick="openModal('profile-modal-backdrop','profile-dialog'); closeAllDropdowns();" class="w-full px-gutter-md py-gutter-sm flex items-center gap-gutter-sm text-left text-light-primary dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high text-label-md"><i data-lucide="user-pen" class="w-4 h-4 text-light-on-surface-variant"></i><span>Ubah Profil</span></button></li>
+                <li class="border-t border-light-outline-variant/40 mt-gutter-xs pt-gutter-xs"><a href="login.html" class="w-full px-gutter-md py-gutter-sm flex items-center gap-gutter-sm text-left text-light-error hover:bg-light-error-container/60 text-label-md"><i data-lucide="log-out" class="w-4 h-4"></i><span>Keluar (Logout)</span></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main class="flex-1 max-w-7xl w-full mx-auto px-gutter-lg py-gutter-lg flex flex-col gap-section">
+      <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-light-secondary dark:text-dark-secondary uppercase tracking-widest">RINGKASAN SISTEM</span>
+          <h1 class="font-headline text-headline-lg text-light-primary dark:text-dark-primary">Dashboard SIGAP</h1>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <select aria-label="Filter Periode" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface/80 dark:bg-dark-surface-container/80 backdrop-blur-md text-label-lg text-light-primary dark:text-dark-on-surface border border-light-outline-variant/70">
+            <option>Hari Ini</option><option>7 Hari Terakhir</option><option>Bulan Ini</option>
+          </select>
+          <a href="sesi-whatsapp.html" class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary shadow-sm text-label-lg"><i data-lucide="plus" class="w-4 h-4"></i><span>Tambah Sesi</span></a>
+        </div>
+      </section>
+
+      <section aria-label="Indikator Kinerja Utama" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+        <article class="h-full bg-light-surface/75 dark:bg-dark-surface/75 backdrop-blur-md border border-light-outline-variant/60 rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+          <header class="flex items-start justify-between gap-gutter-md">
+            <div><p class="text-label-md text-light-on-surface-variant">Sesi Aktif</p><h2 class="font-headline text-headline-lg text-light-primary dark:text-dark-primary tabular-nums mt-gutter-xs">4 / 5 Nomor</h2></div>
+            <div class="w-10 h-10 rounded-md bg-gold-container/70 border border-gold-accent/30 flex items-center justify-center shrink-0"><i data-lucide="smartphone" class="w-5 h-5 text-gold-accent"></i></div>
+          </header>
+          <div class="flex items-center gap-gutter-xs"><span class="w-2 h-2 rounded-full bg-emerald-status"></span><p class="text-body-sm text-light-on-surface-variant">1 nomor dalam sinkronisasi</p></div>
+        </article>
+        <article class="h-full bg-light-surface/75 dark:bg-dark-surface/75 backdrop-blur-md border border-light-outline-variant/60 rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+          <header class="flex items-start justify-between gap-gutter-md">
+            <div><p class="text-label-md text-light-on-surface-variant">Notifikasi Terkirim Hari Ini</p><h2 class="font-headline text-headline-lg text-light-primary dark:text-dark-primary tabular-nums mt-gutter-xs">3.420</h2></div>
+            <div class="w-10 h-10 rounded-md bg-gold-container/70 border border-gold-accent/30 flex items-center justify-center shrink-0"><i data-lucide="bell-ring" class="w-5 h-5 text-gold-accent"></i></div>
+          </header>
+          <div class="flex items-center gap-gutter-xs"><i data-lucide="trending-up" class="w-4 h-4 text-emerald-status"></i><p class="text-body-sm text-light-on-surface-variant tabular-nums">+11,8% dibanding kemarin</p></div>
+        </article>
+        <article class="h-full bg-light-surface/75 dark:bg-dark-surface/75 backdrop-blur-md border border-light-outline-variant/60 rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+          <header class="flex items-start justify-between gap-gutter-md">
+            <div><p class="text-label-md text-light-on-surface-variant">Antrean Menunggu</p><h2 class="font-headline text-headline-lg text-light-primary dark:text-dark-primary tabular-nums mt-gutter-xs">18 Job</h2></div>
+            <div class="w-10 h-10 rounded-md bg-light-primary-container/70 border border-light-primary/15 flex items-center justify-center shrink-0"><i data-lucide="layers" class="w-5 h-5 text-light-primary"></i></div>
+          </header>
+          <div class="flex items-center gap-gutter-xs"><i data-lucide="clock" class="w-4 h-4 text-light-on-surface-variant"></i><p class="text-body-sm text-light-on-surface-variant">Jeda anti-ban rata-rata 2,2 dtk</p></div>
+        </article>
+        <article class="h-full bg-light-surface/75 dark:bg-dark-surface/75 backdrop-blur-md border border-light-outline-variant/60 rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+          <header class="flex items-start justify-between gap-gutter-md">
+            <div><p class="text-label-md text-light-on-surface-variant">Tingkat Keberhasilan</p><h2 class="font-headline text-headline-lg text-light-primary dark:text-dark-primary tabular-nums mt-gutter-xs">99,3%</h2></div>
+            <div class="w-10 h-10 rounded-md bg-emerald-container/80 border border-emerald-status/25 flex items-center justify-center shrink-0"><i data-lucide="shield-check" class="w-5 h-5 text-emerald-status"></i></div>
+          </header>
+          <p class="text-body-sm text-light-on-surface-variant tabular-nums">24 notifikasi gagal / retry</p>
+        </article>
+      </section>
+
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+        <article class="lg:col-span-8 h-full bg-light-surface/75 dark:bg-dark-surface/75 backdrop-blur-md border border-light-outline-variant/60 rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+          <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+            <div><h2 class="font-title text-title-md text-light-primary dark:text-dark-primary">Trafik Notifikasi per Jam (Terkirim vs Gagal)</h2><p class="text-body-sm text-light-on-surface-variant">Distribusi alarm dan pengingat 16 pegawai hari ini (WIB)</p></div>
+            <div class="flex items-center gap-gutter-md">
+              <div class="inline-flex items-center gap-gutter-xs"><span class="w-2.5 h-2.5 rounded-full bg-light-primary"></span><span class="text-label-md">Terkirim</span></div>
+              <div class="inline-flex items-center gap-gutter-xs"><span class="w-2.5 h-2.5 rounded-full bg-light-error"></span><span class="text-label-md">Gagal</span></div>
+            </div>
+          </header>
+          <div class="w-full pt-gutter-sm">
+            <svg viewBox="0 0 720 230" class="w-full h-56 overflow-visible" role="img" aria-label="Grafik garis trafik notifikasi per jam">
+              <defs><linearGradient id="sigapAreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#13233A" stop-opacity="0.18"></stop><stop offset="100%" stop-color="#13233A" stop-opacity="0.0"></stop></linearGradient></defs>
+              <g class="text-light-outline" font-family="Instrument Sans, sans-serif" font-size="11">
+                <line x1="48" y1="20" x2="700" y2="20" stroke="currentColor" stroke-opacity="0.18" stroke-dasharray="4 4"></line><text x="38" y="24" text-anchor="end" fill="currentColor">500</text>
+                <line x1="48" y1="65" x2="700" y2="65" stroke="currentColor" stroke-opacity="0.18" stroke-dasharray="4 4"></line><text x="38" y="69" text-anchor="end" fill="currentColor">375</text>
+                <line x1="48" y1="110" x2="700" y2="110" stroke="currentColor" stroke-opacity="0.18" stroke-dasharray="4 4"></line><text x="38" y="114" text-anchor="end" fill="currentColor">250</text>
+                <line x1="48" y1="155" x2="700" y2="155" stroke="currentColor" stroke-opacity="0.18" stroke-dasharray="4 4"></line><text x="38" y="159" text-anchor="end" fill="currentColor">125</text>
+                <line x1="48" y1="195" x2="700" y2="195" stroke="currentColor" stroke-opacity="0.28"></line><text x="38" y="199" text-anchor="end" fill="currentColor">0</text>
+              </g>
+              <path d="M48,182 L107,174 L166,162 L225,108 L285,54 L344,72 L403,64 L462,42 L522,70 L581,106 L640,142 L700,164 L700,195 L48,195 Z" fill="url(#sigapAreaGrad)"></path>
+              <path d="M48,182 L107,174 L166,162 L225,108 L285,54 L344,72 L403,64 L462,42 L522,70 L581,106 L640,142 L700,164" fill="none" stroke="#13233A" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"></path>
+              <g fill="#FFFFFF" stroke="#13233A" stroke-width="2"><circle cx="48" cy="182" r="3.5"></circle><circle cx="166" cy="162" r="3.5"></circle><circle cx="285" cy="54" r="3.5"></circle><circle cx="344" cy="72" r="3.5"></circle><circle cx="462" cy="42" r="4.5" fill="#D4A017" stroke="#13233A"></circle><circle cx="581" cy="106" r="3.5"></circle><circle cx="700" cy="164" r="3.5"></circle></g>
+              <path d="M48,193 L107,192 L166,192 L225,190 L285,187 L344,189 L403,189 L462,186 L522,190 L581,191 L640,193 L700,194" fill="none" stroke="#BA1A1A" stroke-width="2" stroke-linecap="round"></path>
+              <g class="text-light-on-surface-variant" font-family="Spline Sans Mono, monospace" font-size="11">
+                <text x="48" y="218" text-anchor="middle" fill="currentColor">00:00</text><text x="166" y="218" text-anchor="middle" fill="currentColor">04:00</text><text x="285" y="218" text-anchor="middle" fill="currentColor">08:00</text><text x="403" y="218" text-anchor="middle" fill="currentColor">12:00</text><text x="522" y="218" text-anchor="middle" fill="currentColor">16:00</text><text x="640" y="218" text-anchor="middle" fill="currentColor">20:00</text><text x="700" y="218" text-anchor="end" fill="currentColor">23:59</text>
+              </g>
+            </svg>
+          </div>
+        </article>
+
+        <article class="lg:col-span-4 h-full bg-light-surface/75 dark:bg-dark-surface/75 backdrop-blur-md border border-light-outline-variant/60 rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-md">
+            <header><h2 class="font-title text-title-md text-light-primary dark:text-dark-primary">Status Layanan &amp; Integrasi</h2><p class="text-body-sm text-light-on-surface-variant">Kesehatan mesin &amp; pemicu aplikasi terhubung</p></header>
+            <div class="flex flex-wrap gap-gutter-sm">
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container text-label-md"><span class="w-2 h-2 rounded-full bg-emerald-status"></span>WA Engine: Online</span>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container text-label-md"><span class="w-2 h-2 rounded-full bg-emerald-status"></span>Worker Queue: Online</span>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container text-label-md"><span class="w-2 h-2 rounded-full bg-emerald-status"></span>MariaDB: Online</span>
+            </div>
+            <!-- Baileys Auto-Update Quick Action -->
+            <div class="flex items-center justify-between gap-gutter-sm p-gutter-sm rounded-md bg-emerald-container/40 dark:bg-dark-tertiary-container/30 border border-emerald-status/25">
+              <div class="min-w-0">
+                <p class="text-label-md text-light-primary dark:text-dark-on-surface">Baileys Auto-Patch</p>
+                <p id="strip-baileys-ver" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Baileys v6.7.16 • Aktif</p>
+              </div>
+              <button type="button" onclick="openModal('baileys-modal-backdrop','baileys-dialog')" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-light-surface/95 dark:bg-dark-surface-container border border-emerald-status/40 text-on-emerald-container dark:text-dark-tertiary hover:bg-emerald-container/60 text-label-sm shrink-0 transition-colors">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                <span>Auto-Update</span>
+              </button>
+            </div>
+            <div class="pt-gutter-sm border-t border-light-outline-variant/50 flex flex-col gap-gutter-sm">
+              <h3 class="text-label-md text-light-on-surface-variant uppercase tracking-wider">Pemicu Aplikasi Terbaru</h3>
+              <ul class="flex flex-col gap-gutter-sm">
+                <li class="flex items-start gap-gutter-sm p-gutter-sm rounded-md bg-light-surface-container-low/80 border border-light-outline-variant/40"><i data-lucide="bell" class="w-4 h-4 text-gold-accent shrink-0 mt-0.5"></i><div class="flex-1 min-w-0"><p class="text-label-md text-light-primary">SERINDIT — Pengingat 16 Pegawai</p><p class="text-body-sm text-light-on-surface-variant">16 notifikasi jadwal terkirim otomatis</p></div><span class="font-mono text-mono-sm text-light-on-surface-variant">14:32</span></li>
+                <li class="flex items-start gap-gutter-sm p-gutter-sm rounded-md bg-light-surface-container-low/80 border border-light-outline-variant/40"><i data-lucide="zap" class="w-4 h-4 text-emerald-status shrink-0 mt-0.5"></i><div class="flex-1 min-w-0"><p class="text-label-md text-light-primary">SIMPEG — Alarm Presensi Harian</p><p class="text-body-sm text-light-on-surface-variant">Webhook terpicu, 16 pesan terkirim</p></div><span class="font-mono text-mono-sm text-light-on-surface-variant">12:15</span></li>
+                <li class="flex items-start gap-gutter-sm p-gutter-sm rounded-md bg-light-surface-container-low/80 border border-light-outline-variant/40"><i data-lucide="shield-alert" class="w-4 h-4 text-light-primary shrink-0 mt-0.5"></i><div class="flex-1 min-w-0"><p class="text-label-md text-light-primary">E-KINERJA — Peringatan Evaluasi</p><p class="text-body-sm text-light-on-surface-variant">Penjadwalan harian selesai dieksekusi</p></div><span class="font-mono text-mono-sm text-light-on-surface-variant">09:00</span></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section aria-label="Ringkasan Sesi Nomor" class="bg-light-surface/75 dark:bg-dark-surface/75 backdrop-blur-md border border-light-outline-variant/60 rounded-lg shadow-sm overflow-hidden">
+        <header class="px-gutter-lg py-gutter-md border-b border-light-outline-variant/50 flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+          <div><h2 class="font-title text-title-md text-light-primary dark:text-dark-primary">Ringkasan Sesi Nomor</h2><p class="text-body-sm text-light-on-surface-variant">Menampilkan 5 perangkat WhatsApp terdaftar pada SIGAP</p></div>
+          <span class="text-label-md text-light-on-surface-variant">Sinkronisasi otomatis aktif</span>
+        </header>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead><tr class="border-b border-light-outline-variant/60 bg-light-surface-container-low/60"><th class="px-gutter-lg py-gutter-md text-label-md text-light-on-surface-variant uppercase">NAMA SESI</th><th class="px-gutter-lg py-gutter-md text-label-md text-light-on-surface-variant uppercase">NOMOR WHATSAPP</th><th class="px-gutter-lg py-gutter-md text-label-md text-light-on-surface-variant uppercase">STATUS</th><th class="px-gutter-lg py-gutter-md text-label-md text-light-on-surface-variant uppercase">ANTREAN</th><th class="px-gutter-lg py-gutter-md text-label-md text-light-on-surface-variant uppercase">UPTIME</th><th class="px-gutter-lg py-gutter-md text-right text-label-md text-light-on-surface-variant uppercase">AKSI</th></tr></thead>
+            <tbody class="divide-y divide-light-outline-variant/40">
+              <tr class="hover:bg-light-surface/60"><td class="px-gutter-lg py-gutter-md text-label-lg text-light-primary">Alarm Diklat SERINDIT</td><td class="px-gutter-lg py-gutter-md font-mono text-mono-md tabular-nums">+62 811-7540-1001</td><td class="px-gutter-lg py-gutter-md"><span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container text-label-md"><span class="w-2 h-2 rounded-full bg-emerald-status"></span>Terhubung</span></td><td class="px-gutter-lg py-gutter-md text-body-md">5 Job</td><td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-light-on-surface-variant">18h 12j</td><td class="px-gutter-lg py-gutter-md text-right"><a href="sesi-whatsapp.html" class="px-gutter-sm py-gutter-xs rounded-md bg-light-primary-container/60 text-light-primary text-label-md">Detail</a></td></tr>
+              <tr class="hover:bg-light-surface/60"><td class="px-gutter-lg py-gutter-md text-label-lg text-light-primary">Notifikasi Kepegawaian (16 Pegawai)</td><td class="px-gutter-lg py-gutter-md font-mono text-mono-md tabular-nums">+62 811-7540-2040</td><td class="px-gutter-lg py-gutter-md"><span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-emerald-container text-on-emerald-container text-label-md"><span class="w-2 h-2 rounded-full bg-emerald-status"></span>Terhubung</span></td><td class="px-gutter-lg py-gutter-md text-body-md">3 Job</td><td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-light-on-surface-variant">12h 04j</td><td class="px-gutter-lg py-gutter-md text-right"><a href="sesi-whatsapp.html" class="px-gutter-sm py-gutter-xs rounded-md bg-light-primary-container/60 text-light-primary text-label-md">Detail</a></td></tr>
+              <tr class="hover:bg-light-surface/60"><td class="px-gutter-lg py-gutter-md text-label-lg text-light-primary">Layanan Pengaduan Batam</td><td class="px-gutter-lg py-gutter-md font-mono text-mono-md tabular-nums">+62 812-6600-8810</td><td class="px-gutter-lg py-gutter-md"><span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-amber-container text-on-amber-container text-label-md"><span class="w-2 h-2 rounded-full bg-amber-status"></span>Menyambung</span></td><td class="px-gutter-lg py-gutter-md text-body-md">7 Job</td><td class="px-gutter-lg py-gutter-md font-mono text-mono-md text-light-on-surface-variant">0h 06j</td><td class="px-gutter-lg py-gutter-md text-right"><a href="sesi-whatsapp.html" class="px-gutter-sm py-gutter-xs rounded-md bg-light-primary-container/60 text-light-primary text-label-md">Detail</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="baileys-toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Modal: Auto-Update Patch Baileys -->
+  <div id="baileys-modal-backdrop" class="hidden fixed inset-0 z-50 bg-light-primary/35 backdrop-blur-sm flex items-center justify-center p-gutter-md">
+    <dialog id="baileys-dialog" aria-labelledby="baileys-dialog-title" class="glass-dialog relative w-full max-w-lg m-0 bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-xl border border-light-outline-variant/70 dark:border-dark-outline-variant/70 rounded-xl shadow-2xl p-gutter-lg text-light-on-surface dark:text-dark-on-surface">
+      <header class="flex items-center justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant/50 dark:border-dark-outline-variant/50">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-md bg-emerald-container/80 border border-emerald-status/30 flex items-center justify-center shrink-0">
+            <i data-lucide="refresh-cw" class="w-4 h-4 text-emerald-status"></i>
+          </div>
+          <div>
+            <h2 id="baileys-dialog-title" class="font-headline text-headline-md text-light-primary dark:text-dark-primary">Auto-Update Patch Baileys</h2>
+            <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Jaga kompatibilitas protokol WA Web agar API kirim pesan bebas error</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('baileys-modal-backdrop','baileys-dialog')" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container/90 dark:bg-dark-surface-container border border-light-outline-variant/60 text-label-md text-light-on-surface-variant hover:text-light-primary">× Tutup</button>
+      </header>
+
+      <div class="py-gutter-md flex flex-col gap-gutter-md">
+        <!-- Current Version Info -->
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <div class="p-gutter-sm rounded-md bg-light-surface-container-low/90 dark:bg-dark-surface-container-low/90 border border-light-outline-variant/50 dark:border-dark-outline-variant/50 flex flex-col gap-gutter-xs">
+            <span class="text-label-sm text-light-on-surface-variant uppercase">Versi Engine Baileys</span>
+            <div class="flex items-center gap-gutter-xs">
+              <code id="baileys-pkg-ver" class="font-mono text-mono-md text-light-primary dark:text-dark-primary font-semibold">v6.7.16</code>
+              <span id="baileys-ver-badge" class="px-2 py-0.5 rounded-full bg-emerald-container text-on-emerald-container text-label-sm">Up to date</span>
+            </div>
+          </div>
+          <div class="p-gutter-sm rounded-md bg-light-surface-container-low/90 dark:bg-dark-surface-container-low/90 border border-light-outline-variant/50 dark:border-dark-outline-variant/50 flex flex-col gap-gutter-xs">
+            <span class="text-label-sm text-light-on-surface-variant uppercase">Protokol WA Web</span>
+            <code id="baileys-proto-ver" class="font-mono text-mono-md text-light-primary dark:text-dark-primary font-semibold">v2.3000.10197</code>
+          </div>
+        </div>
+
+        <!-- Auto-Update Patch Toggle -->
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-md p-gutter-sm rounded-md bg-light-surface-container-low/80 dark:bg-dark-surface-container-low/80 border border-light-outline-variant/50 dark:border-dark-outline-variant/50">
+            <div>
+              <p class="text-label-md text-light-primary dark:text-dark-on-surface">Auto-Update Patch Otomatis</p>
+              <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Perbarui patch Baileys secara otomatis (minor/patch aman) untuk mencegah error pengiriman API</p>
+            </div>
+            <button id="toggle-auto-patch" type="button" role="switch" aria-checked="true" onclick="toggleBaileysSwitch(this, 'autoPatch')" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full bg-emerald-status transition-colors">
+              <span class="translate-x-5 pointer-events-none inline-block h-5 w-5 mt-0.5 ml-0.5 rounded-full bg-light-surface shadow-sm transition-transform"></span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-md p-gutter-sm rounded-md bg-light-surface-container-low/80 dark:bg-dark-surface-container-low/80 border border-light-outline-variant/50 dark:border-dark-outline-variant/50">
+            <div>
+              <p class="text-label-md text-light-primary dark:text-dark-on-surface">Auto-Sync Versi WA Web</p>
+              <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Jalankan <code class="font-mono text-mono-sm">fetchLatestBaileysVersion()</code> setiap sesi menyambung ulang</p>
+            </div>
+            <button id="toggle-auto-proto" type="button" role="switch" aria-checked="true" onclick="toggleBaileysSwitch(this, 'autoProto')" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full bg-emerald-status transition-colors">
+              <span class="translate-x-5 pointer-events-none inline-block h-5 w-5 mt-0.5 ml-0.5 rounded-full bg-light-surface shadow-sm transition-transform"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Schedule Selector -->
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="select-patch-schedule" class="text-label-md text-light-primary dark:text-dark-on-surface">Jadwal Pemeriksaan Patch</label>
+          <select id="select-patch-schedule" class="w-full px-gutter-md py-gutter-sm rounded-md bg-light-surface dark:bg-dark-surface-container border border-light-outline-variant/80 dark:border-dark-outline-variant text-body-md text-light-primary dark:text-dark-on-surface">
+            <option value="6h">Setiap 6 Jam (Direkomendasikan)</option>
+            <option value="daily" selected>Harian — 02:00 WIB (Di luar jam operasional)</option>
+            <option value="reconnect">Hanya Saat Sesi Reconnect</option>
+          </select>
+        </div>
+
+        <!-- Docker Volume Safety Notice -->
+        <div class="flex items-start gap-gutter-sm p-gutter-sm rounded-md bg-gold-container/50 dark:bg-dark-secondary-container/40 border border-gold-accent/30">
+          <i data-lucide="shield-check" class="w-4 h-4 text-on-gold-container dark:text-dark-secondary shrink-0 mt-0.5"></i>
+          <p class="text-body-sm text-on-gold-container dark:text-dark-on-secondary-container">Sesi WhatsApp tersimpan di Docker Volume <code class="font-mono text-mono-sm">wa_sessions_data</code>. Pembaruan patch tidak memutus tautan perangkat dan tidak perlu scan QR ulang.</p>
+        </div>
+
+        <!-- Last Checked Metadata -->
+        <div class="flex items-center justify-between text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <span id="baileys-last-check">Pemeriksaan terakhir: Hari ini, 08:00 WIB</span>
+          <span id="baileys-update-status" class="font-mono text-mono-sm text-emerald-status">Siap</span>
+        </div>
+      </div>
+
+      <footer class="pt-gutter-md border-t border-light-outline-variant/50 dark:border-dark-outline-variant/50 flex flex-wrap items-center justify-between gap-gutter-sm">
+        <button id="btn-run-baileys-patch" type="button" onclick="runBaileysPatchUpdate()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-emerald-status text-white shadow-sm hover:opacity-90 transition-opacity text-label-lg">
+          <i data-lucide="download-cloud" class="w-4 h-4"></i>
+          <span>Update Patch Sekarang</span>
+        </button>
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" onclick="closeModal('baileys-modal-backdrop','baileys-dialog')" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface dark:bg-dark-surface-container border border-light-outline-variant/70 text-label-lg text-light-primary dark:text-dark-on-surface">Tutup</button>
+          <button type="button" onclick="saveBaileysSettings()" class="px-gutter-md py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-label-lg shadow-sm">Simpan</button>
+        </div>
+      </footer>
+    </dialog>
+  </div>
+
+  <script>
+    function showBaileysToast(msg, type = 'success') {
+      const container = document.getElementById('baileys-toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      const cls = type === 'success'
+        ? 'bg-emerald-container text-on-emerald-container border-emerald-status/40'
+        : type === 'warning'
+        ? 'bg-amber-container text-on-amber-container border-amber-status/40'
+        : 'bg-light-primary text-light-on-primary border-gold-accent/40';
+      el.className = `pointer-events-auto px-4 py-3 rounded-lg border shadow-lg text-label-md flex items-center gap-2 ${cls}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function toggleBaileysSwitch(btn, key) {
+      const next = btn.getAttribute('aria-checked') !== 'true';
+      btn.setAttribute('aria-checked', String(next));
+      const knob = btn.querySelector('span');
+      btn.classList.toggle('bg-emerald-status', next);
+      btn.classList.toggle('bg-light-outline-variant', !next);
+      if (knob) {
+        knob.classList.toggle('translate-x-5', next);
+        knob.classList.toggle('translate-x-0', !next);
+      }
+      if (key === 'autoPatch') {
+        const pill = document.getElementById('baileys-auto-badge');
+        if (pill) {
+          pill.textContent = next ? 'Auto-Patch: Aktif' : 'Auto-Patch: Nonaktif';
+          pill.classList.toggle('bg-emerald-container', next);
+          pill.classList.toggle('text-on-emerald-container', next);
+          pill.classList.toggle('bg-amber-container', !next);
+          pill.classList.toggle('text-on-amber-container', !next);
+        }
+      }
+    }
+
+    function runBaileysPatchUpdate() {
+      const btn = document.getElementById('btn-run-baileys-patch');
+      const statusEl = document.getElementById('baileys-update-status');
+      const pkgVer = document.getElementById('baileys-pkg-ver');
+      const protoVer = document.getElementById('baileys-proto-ver');
+      const lastCheck = document.getElementById('baileys-last-check');
+      const badge = document.getElementById('baileys-ver-badge');
+      if (!btn) return;
+
+      btn.disabled = true;
+      btn.classList.add('opacity-70', 'cursor-wait');
+      if (statusEl) statusEl.textContent = 'Memeriksa patch terbaru...';
+
+      setTimeout(() => {
+        if (statusEl) statusEl.textContent = 'Menerapkan patch & sinkronisasi WA Web...';
+      }, 650);
+
+      setTimeout(() => {
+        if (pkgVer) pkgVer.textContent = 'v6.7.17';
+        if (protoVer) protoVer.textContent = 'v2.3000.10204';
+        if (badge) badge.textContent = 'Terbaru';
+        if (statusEl) statusEl.textContent = 'Patch berhasil diterapkan';
+        if (lastCheck) {
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          lastCheck.textContent = `Pemeriksaan terakhir: Hari ini, ${hh}:${mm} WIB`;
+        }
+        const stripVer = document.getElementById('strip-baileys-ver');
+        if (stripVer) stripVer.textContent = 'Baileys v6.7.17 • WA Web v2.3000.10204';
+
+        btn.disabled = false;
+        btn.classList.remove('opacity-70', 'cursor-wait');
+        showBaileysToast('Baileys berhasil diperbarui ke patch v6.7.17 tanpa memutus sesi WA', 'success');
+      }, 1450);
+    }
+
+    function saveBaileysSettings() {
+      const isAuto = document.getElementById('toggle-auto-patch')?.getAttribute('aria-checked') === 'true';
+      closeModal('baileys-modal-backdrop', 'baileys-dialog');
+      showBaileysToast(
+        isAuto ? 'Pengaturan Auto-Update Patch Baileys disimpan (Aktif)' : 'Pengaturan Auto-Update Patch Baileys disimpan (Manual)',
+        isAuto ? 'success' : 'warning'
+      );
+    }
+  </script>
+
+  <!-- Global Modal: Ubah Profil Pengguna -->
+  <div id="profile-modal-backdrop" class="hidden fixed inset-0 z-50 bg-light-primary/35 backdrop-blur-sm flex items-center justify-center p-gutter-md">
+    <dialog id="profile-dialog" aria-labelledby="profile-dialog-title" class="glass-dialog relative w-full max-w-md m-0 bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-xl border border-light-outline-variant/70 dark:border-dark-outline-variant/70 rounded-xl shadow-2xl p-gutter-lg text-light-on-surface dark:text-dark-on-surface">
+      <header class="flex items-center justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant/50 dark:border-dark-outline-variant/50">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-md bg-gold-container/70 border border-gold-accent/30 flex items-center justify-center shrink-0"><i data-lucide="user-pen" class="w-4 h-4 text-gold-accent"></i></div>
+          <h2 id="profile-dialog-title" class="font-headline text-headline-md text-light-primary dark:text-dark-primary">Ubah Profil Pengguna</h2>
+        </div>
+        <button type="button" onclick="closeModal('profile-modal-backdrop','profile-dialog')" class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container/90 dark:bg-dark-surface-container border border-light-outline-variant/60 text-label-md text-light-on-surface-variant hover:text-light-primary">× Tutup</button>
+      </header>
+      <form class="py-gutter-md flex flex-col gap-gutter-md" onsubmit="event.preventDefault(); closeModal('profile-modal-backdrop','profile-dialog');">
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="input-nama-profil" class="text-label-md text-light-primary dark:text-dark-on-surface">Nama Lengkap</label>
+          <input id="input-nama-profil" type="text" value="Administrator Utama" class="w-full px-gutter-md py-gutter-sm rounded-md bg-light-surface dark:bg-dark-surface-container border border-light-outline-variant/80 dark:border-dark-outline-variant text-body-md">
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="input-email-profil" class="text-label-md text-light-primary dark:text-dark-on-surface">Email</label>
+          <input id="input-email-profil" type="email" value="admin@sigap.local" readonly class="w-full px-gutter-md py-gutter-sm rounded-md bg-light-surface-container/80 dark:bg-dark-surface-container-low border border-light-outline-variant/60 text-body-md text-light-on-surface-variant cursor-not-allowed">
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="input-sandi-baru" class="text-label-md text-light-primary dark:text-dark-on-surface">Kata Sandi Baru <span class="text-body-sm text-light-on-surface-variant">(Opsional)</span></label>
+          <div class="relative">
+            <input id="input-sandi-baru" type="password" placeholder="Kosongkan jika tidak ingin mengubah" class="w-full pl-gutter-md pr-10 py-gutter-sm rounded-md bg-light-surface dark:bg-dark-surface-container border border-light-outline-variant/80 dark:border-dark-outline-variant text-body-md">
+            <button type="button" onclick="toggleInputPassword('input-sandi-baru')" aria-label="Tampilkan kata sandi" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-gutter-xs text-light-on-surface-variant hover:text-light-primary"><i data-lucide="eye" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+        <footer class="pt-gutter-md border-t border-light-outline-variant/50 flex items-center justify-end gap-gutter-sm">
+          <button type="button" onclick="closeModal('profile-modal-backdrop','profile-dialog')" class="px-gutter-md py-gutter-sm rounded-md bg-light-surface dark:bg-dark-surface-container border border-light-outline-variant/70 text-label-lg text-light-primary dark:text-dark-on-surface">Batal</button>
+          <button type="submit" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-label-lg shadow-sm"><i data-lucide="check" class="w-4 h-4"></i><span>Simpan Profil</span></button>
+        </footer>
+      </form>
+    </dialog>
+  </div>
+
+  <script>
+    function toggleDropdown(btnId, menuId) {
+      const btn = document.getElementById(btnId);
+      const menu = document.getElementById(menuId);
+      if (!btn || !menu) return;
+      const isHidden = menu.hasAttribute('hidden');
+      closeAllDropdowns();
+      if (isHidden) {
+        menu.removeAttribute('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    }
+    function closeAllDropdowns() {
+      [['btn-akses','menu-akses'], ['btn-profile','menu-profile']].forEach(([b, m]) => {
+        const btn = document.getElementById(b);
+        const menu = document.getElementById(m);
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+        if (menu) menu.setAttribute('hidden', '');
+      });
+    }
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#btn-akses') && !e.target.closest('#menu-akses') && !e.target.closest('#btn-profile') && !e.target.closest('#menu-profile')) {
+        closeAllDropdowns();
+      }
+    });
+    function openModal(backdropId, dialogId) {
+      const b = document.getElementById(backdropId);
+      const d = document.getElementById(dialogId);
+      if (b) b.classList.remove('hidden');
+      if (d) d.setAttribute('open', '');
+    }
+    function closeModal(backdropId, dialogId) {
+      const b = document.getElementById(backdropId);
+      const d = document.getElementById(dialogId);
+      if (b) b.classList.add('hidden');
+      if (d) d.removeAttribute('open');
+    }
+    function toggleInputPassword(inputId) {
+      const el = document.getElementById(inputId);
+      if (el) el.type = el.type === 'password' ? 'text' : 'password';
+    }
+    function setThemeMode(mode) {
+      localStorage.setItem('sigap_theme', mode);
+      const html = document.documentElement;
+      if (mode === 'dark') html.classList.add('dark');
+      else html.classList.remove('dark');
+      ['glass', 'light', 'dark'].forEach((id) => {
+        const el = document.getElementById('theme-btn-' + id);
+        if (!el) return;
+        if (id === mode) {
+          el.classList.add('bg-light-surface', 'dark:bg-dark-surface-bright', 'text-light-primary', 'dark:text-dark-primary', 'shadow-sm');
+          el.classList.remove('text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+        } else {
+          el.classList.remove('bg-light-surface', 'dark:bg-dark-surface-bright', 'text-light-primary', 'dark:text-dark-primary', 'shadow-sm');
+          el.classList.add('text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+        }
+      });
+    }
+  </script>
+</body>
+</html>

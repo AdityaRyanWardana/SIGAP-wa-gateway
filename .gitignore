@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+.bun/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Build & generated artifacts
+.svelte-kit/
+build/
+dist/
+apps/api/generated/
+apps/api/prisma/generated/
+
+# Runtime storage (WA sessions)
+storage/
+apps/api/storage/
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
+

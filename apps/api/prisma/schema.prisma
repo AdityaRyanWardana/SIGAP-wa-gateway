@@ -1,0 +1,235 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ============================================================
+// A. Entitas Dasar Auth & Dynamic RBAC
+// ============================================================
+
+model User {
+  id             String    @id @default(uuid())
+  email          String    @unique
+  password       String
+  name           String
+  roleId         Int?
+  role           Role?     @relation(fields: [roleId], references: [id], onDelete: SetNull)
+  isActive       Boolean   @default(true)
+  tokenVersion   Int       @default(1)
+  failedAttempts Int       @default(0)
+  lockedUntil    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  devices   WaDevice[]        @relation("DeviceCreator")
+  templates MessageTemplate[] @relation("TemplateCreator")
+
+  @@index([roleId])
+  @@index([isActive])
+  @@map("users")
+}
+
+model Role {
+  id          Int              @id @default(autoincrement())
+  nama        String           @unique
+  deskripsi   String?          @db.Text
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  users       User[]
+  permissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id        Int              @id @default(autoincrement())
+  kode      String           @unique
+  nama      String
+  grup      String
+  deskripsi String?          @db.Text
+  roles     RolePermission[]
+
+  @@index([grup])
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       Int
+  permissionId Int
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+// ============================================================
+// B. Entitas Master & Konfigurasi WA Gateway
+// ============================================================
+
+model WaDevice {
+  id              String    @id @default(uuid())
+  nama            String
+  nomorWa         String?
+  sessionKey      String    @unique
+  status          String    @default("disconnected") // disconnected | qr_ready | connecting | connected | banned | logged_out
+  delayMinMs      Int       @default(2000)
+  delayMaxMs      Int       @default(5000)
+  maxPerMinute    Int       @default(15)
+  isActive        Boolean   @default(true)
+  lastConnectedAt DateTime?
+  createdById     String?
+  createdBy       User?     @relation("DeviceCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  defaultForClients ApiClient[]
+  messages          NotificationMessage[]
+
+  @@index([status])
+  @@index([isActive])
+  @@map("wa_devices")
+}
+
+model ApiClient {
+  id                 String    @id @default(uuid())
+  nama               String
+  deskripsi          String?   @db.Text
+  apiKeyPrefix       String
+  apiKeyHash         String    @unique
+  defaultDeviceId    String?
+  defaultDevice      WaDevice? @relation(fields: [defaultDeviceId], references: [id], onDelete: SetNull)
+  rateLimitPerMinute Int       @default(60)
+  allowedIps         String?   @db.Text
+  isActive           Boolean   @default(true)
+  lastUsedAt         DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  webhooks WebhookConfig[]
+  messages NotificationMessage[]
+
+  @@index([isActive])
+  @@map("api_clients")
+}
+
+model MessageTemplate {
+  id          String   @id @default(uuid())
+  kode        String   @unique
+  nama        String
+  isiPesan    String   @db.Text
+  variabel    Json
+  isActive    Boolean  @default(true)
+  createdById String?
+  createdBy   User?    @relation("TemplateCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  messages NotificationMessage[]
+
+  @@index([isActive])
+  @@map("message_templates")
+}
+
+model WebhookConfig {
+  id            String   @id @default(uuid())
+  apiClientId   String
+  apiClient     ApiClient @relation(fields: [apiClientId], references: [id], onDelete: Cascade)
+  url           String   @db.VarChar(512)
+  secretHash    String
+  signingSecret String
+  events        Json
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  deliveryLogs WebhookDeliveryLog[]
+
+  @@index([apiClientId])
+  @@index([isActive])
+  @@map("webhook_configs")
+}
+
+// ============================================================
+// C. Entitas Transaksional, Antrean, & Log
+// ============================================================
+
+model NotificationMessage {
+  id             String    @id @default(uuid())
+  deviceId       String
+  device         WaDevice  @relation(fields: [deviceId], references: [id], onDelete: Restrict)
+  apiClientId    String?
+  apiClient      ApiClient? @relation(fields: [apiClientId], references: [id], onDelete: SetNull)
+  templateId     String?
+  template       MessageTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  recipientPhone String
+  messageType    String    @default("text") // text | image | document
+  content        String    @db.Text
+  mediaUrl       String?   @db.VarChar(1024)
+  mediaFilename  String?
+  status         String    @default("queued") // queued | processing | sent | delivered | read | failed | cancelled
+  priority       String    @default("normal") // normal | high
+  retryCount     Int       @default(0)
+  maxRetries     Int       @default(3)
+  scheduledAt    DateTime?
+  nextRetryAt    DateTime?
+  sentAt         DateTime?
+  waMessageId    String?
+  lastError      String?   @db.Text
+  externalRefId  String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  logs              MessageLog[]
+  webhookDeliveries WebhookDeliveryLog[]
+
+  @@index([deviceId, status, priority, scheduledAt, nextRetryAt])
+  @@index([status, createdAt])
+  @@index([recipientPhone])
+  @@index([externalRefId])
+  @@map("notification_messages")
+}
+
+model MessageLog {
+  id        BigInt              @id @default(autoincrement())
+  messageId String
+  message   NotificationMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  status    String
+  detail    String?             @db.Text
+  createdAt DateTime            @default(now())
+
+  @@index([messageId])
+  @@map("message_logs")
+}
+
+model WebhookDeliveryLog {
+  id              BigInt               @id @default(autoincrement())
+  webhookConfigId String
+  webhookConfig   WebhookConfig        @relation(fields: [webhookConfigId], references: [id], onDelete: Cascade)
+  messageId       String?
+  message         NotificationMessage? @relation(fields: [messageId], references: [id], onDelete: SetNull)
+  event           String
+  payload         Json
+  httpStatus      Int?
+  responseBody    String?              @db.Text
+  attempt         Int                  @default(1)
+  deliveredAt     DateTime?
+  createdAt       DateTime             @default(now())
+
+  @@index([webhookConfigId])
+  @@index([messageId])
+  @@map("webhook_delivery_logs")
+}
+
+model SystemSetting {
+  key         String   @id
+  value       Json
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+
+  @@map("system_settings")
+}
+

@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* SIGAP Design Tokens adapted from SIGAP_UI_HTML_Complete_v3 */
+  --color-gold-accent: #D4A017;
+  --color-gold-container: #FEF3C7;
+  --color-on-gold-container: #785300;
+  --color-emerald-status: #16A34A;
+  --color-emerald-container: #DCFCE7;
+  --color-on-emerald-container: #14532D;
+  --color-amber-status: #D97706;
+  --color-amber-container: #FEF3C7;
+  --color-on-amber-container: #78350F;
+  --color-sky-start: #EBF4FF;
+  --color-sky-end: #F8FAFC;
+  --color-navy-brand: #13233A;
+
+  --color-light-primary: #13233A;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #D5E3FF;
+  --color-light-on-primary-container: #0B1C33;
+  --color-light-secondary: #795900;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #FFEFD5;
+  --color-light-on-secondary-container: #5C4300;
+  --color-light-tertiary: #006E2D;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #DCFCE7;
+  --color-light-on-tertiary-container: #003914;
+  --color-light-error: #BA1A1A;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FFDAD6;
+  --color-light-on-error-container: #93000A;
+  --color-light-background: #F8FAFC;
+  --color-light-on-background: #0F172A;
+  --color-light-surface: #FFFFFF;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F8FAFC;
+  --color-light-surface-container: #F1F5F9;
+  --color-light-surface-container-high: #E2E8F0;
+  --color-light-on-surface: #0F172A;
+  --color-light-on-surface-variant: #475569;
+  --color-light-outline: #64748B;
+  --color-light-outline-variant: #CBD5E1;
+
+  --color-dark-primary: #B7C7E5;
+  --color-dark-on-primary: #0B1C33;
+  --color-dark-primary-container: #1E3A5F;
+  --color-dark-on-primary-container: #D5E3FF;
+  --color-dark-secondary: #F6BE39;
+  --color-dark-on-secondary: #402D00;
+  --color-dark-secondary-container: #5C4300;
+  --color-dark-on-secondary-container: #FFEFD5;
+  --color-dark-tertiary: #62DF7D;
+  --color-dark-on-tertiary: #003914;
+  --color-dark-tertiary-container: #005320;
+  --color-dark-on-tertiary-container: #C5FFC8;
+  --color-dark-error: #FFB4AB;
+  --color-dark-on-error: #690005;
+  --color-dark-error-container: #93000A;
+  --color-dark-on-error-container: #FFDAD6;
+  --color-dark-background: #0B1320;
+  --color-dark-on-background: #F1F5F9;
+  --color-dark-surface: #13233A;
+  --color-dark-surface-bright: #1E3250;
+  --color-dark-surface-container-lowest: #09101B;
+  --color-dark-surface-container-low: #111D30;
+  --color-dark-surface-container: #16253C;
+  --color-dark-surface-container-high: #1E314D;
+  --color-dark-on-surface: #F1F5F9;
+  --color-dark-on-surface-variant: #9FACBF;
+  --color-dark-outline: #64748B;
+  --color-dark-outline-variant: #334155;
+
+  --font-display: "Red Hat Text", sans-serif;
+  --font-headline: "Red Hat Text", sans-serif;
+  --font-title: "Red Hat Text", sans-serif;
+  --font-body: "Instrument Sans", sans-serif;
+  --font-label: "Instrument Sans", sans-serif;
+  --font-mono: "Spline Sans Mono", monospace;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 24px;
+}
+
+/* Multi-theme presets (FR-25): serindit-gold (default), serindit-glass, safir */
+:root[data-theme="serindit-gold"] {
+  --color-sky-start: #FFFBEB;
+  --color-sky-end: #F8FAFC;
+  --color-gold-accent: #D4A017;
+}
+
+:root[data-theme="serindit-glass"] {
+  --color-sky-start: #EBF4FF;
+  --color-sky-end: #F8FAFC;
+  --color-gold-accent: #D4A017;
+}
+
+:root[data-theme="safir"] {
+  --color-sky-start: #EFF6FF;
+  --color-sky-end: #F1F5F9;
+  --color-gold-accent: #2563EB;
+  --color-gold-container: #DBEAFE;
+  --color-on-gold-container: #1E40AF;
+  --color-light-primary: #0F294A;
+}
+
+/* Glass Dialog Standard (FR-25) */
+dialog.glass-dialog {
+  position: relative;
+  inset: auto;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(203, 213, 225, 0.7);
+  border-radius: 20px;
+  box-shadow: 0 25px 50px -12px rgba(19, 35, 58, 0.25);
+  color: #0F172A;
+}
+
+.dark dialog.glass-dialog {
+  background: rgba(19, 35, 58, 0.94);
+  border-color: rgba(51, 65, 85, 0.8);
+  color: #F1F5F9;
+}
+
+dialog.glass-dialog::backdrop {
+  background: rgba(19, 35, 58, 0.45);
+  backdrop-filter: blur(4px);
+}
+

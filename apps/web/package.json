@@ -1,0 +1,35 @@
+{
+  "name": "@wa-gateway/web",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev --port 4173 --host",
+    "build": "vite build",
+    "preview": "vite preview --port 4173 --host",
+    "start": "node build",
+    "typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@elysiajs/eden": "^1.4.0",
+    "@wa-gateway/shared": "workspace:*",
+    "lucide-svelte": "^0.511.0"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-node": "^5.2.12",
+    "@sveltejs/kit": "^2.21.1",
+    "@sveltejs/vite-plugin-svelte": "^5.0.3",
+    "@tailwindcss/vite": "^4.1.8",
+    "@testing-library/svelte": "^5.2.8",
+    "@wa-gateway/api": "workspace:*",
+    "jsdom": "^26.1.0",
+    "svelte": "^5.33.0",
+    "svelte-check": "^4.1.6",
+    "tailwindcss": "^4.1.8",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.4"
+  }
+}
+
