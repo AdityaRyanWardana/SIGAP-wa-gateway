@@ -293,7 +293,7 @@
     <header class="flex items-start justify-between gap-2">
       <div>
         <h2 class="font-title text-base font-semibold text-light-primary dark:text-dark-primary">Status Layanan &amp; Engine</h2>
-        <p class="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">Kesehatan worker &amp; Baileys Multi-Device</p>
+        <p class="text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">Kesehatan Baileys Multi-Device</p>
       </div>
       {#if health}
         <span class="text-[11px] font-mono text-light-on-surface-variant" title="Terakhir diperiksa">
