@@ -1,3 +1,4 @@
+import type { WASocket } from '@whiskeysockets/baileys';
 import { prisma } from '../plugins/database.ts';
 import { waEngine } from '../plugins/wa-engine.plugin.ts';
 import { waConfig } from '../config/wa.config.ts';
@@ -10,20 +11,25 @@ interface DeviceRateWindow {
   processing: boolean;
 }
 
-class NotificationQueueWorker {
-  private timer: ReturnType<typeof setInterval> | null = null;
+export class NotificationQueueWorker {
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private running = false;
   private paused = false;
   private engineUpdating = false;
+  private pollIntervalMs = 2000;
   private pausedBy: string | null = null;
   private pausedAt: string | null = null;
   private lastTickAt: number | null = null;
   private lastTickDurationMs: number | null = null;
+  private lastRecoveryAt = 0;
   private deviceWindows = new Map<string, DeviceRateWindow>();
   private lastSentAtByDevice = new Map<string, number>();
   private lastErrorByDevice = new Map<string, string>();
+  private inFlight = new Set<Promise<void>>();
+  private engineListenerAttached = false;
 
   public isRunning(): boolean {
-    return this.timer !== null && !this.paused;
+    return this.running && !this.paused;
   }
 
   public isPaused(): boolean {
@@ -57,10 +63,13 @@ class NotificationQueueWorker {
       if (setting && typeof setting.value === 'object' && setting.value !== null) {
         const val = setting.value as { paused?: boolean; by?: string | null; at?: string | null };
         this.paused = Boolean(val.paused);
-        this.pausedBy = val.paused ? (val.by ?? null) : null;
-        this.pausedAt = val.paused ? (val.at ?? null) : null;
+        this.pausedBy = this.paused ? (val.by ?? null) : null;
+        this.pausedAt = this.paused ? (val.at ?? null) : null;
         if (this.paused) {
-          logger.info({ pausedBy: this.pausedBy, pausedAt: this.pausedAt }, 'Status jeda worker dipulihkan dari database');
+          logger.info(
+            { pausedBy: this.pausedBy, pausedAt: this.pausedAt },
+            'Status jeda worker dipulihkan dari database'
+          );
         }
       }
     } catch (err) {
@@ -70,13 +79,13 @@ class NotificationQueueWorker {
 
   public getMetrics() {
     return {
-      running: this.timer !== null,
+      running: this.running,
       paused: this.paused,
       pausedBy: this.pausedBy,
       pausedAt: this.pausedAt,
       lastTickAt: this.lastTickAt ? new Date(this.lastTickAt).toISOString() : null,
       lastTickDurationMs: this.lastTickDurationMs,
-      inFlight: [...this.deviceWindows.values()].filter((w) => w.processing).length,
+      inFlight: this.inFlight.size,
       perDevice: (deviceId: string) => {
         const w = this.deviceWindows.get(deviceId);
         const now = Date.now();
@@ -110,31 +119,116 @@ class NotificationQueueWorker {
     }
   }
 
-  public start(pollIntervalMs = 2000) {
-    if (this.timer) return;
-    waEngine.on('engine:updating', (updating: boolean) => {
-      this.engineUpdating = updating;
-    });
-    void this.loadPersistedPauseState();
-    void this.recoverStuckMessages();
-    this.timer = setInterval(() => {
-      if (!this.paused && !this.engineUpdating) {
-        void this.tick();
-      }
-    }, pollIntervalMs);
-    logger.info({ pollIntervalMs }, 'NotificationQueueWorker dimulai');
-  }
+  /**
+   * Q7: Pemulihan berkala untuk pesan berstatus processing yang macet (> 5 menit)
+   * pada device yang tidak sedang aktif memproses.
+   */
+  public async recoverStaleProcessingMessages(staleMs = 5 * 60_000): Promise<number> {
+    try {
+      const busyIds = [...this.deviceWindows.entries()]
+        .filter(([, w]) => w.processing)
+        .map(([id]) => id);
 
-  public stop() {
-    if (this.timer) {
-      clearInterval(this.timer);
-      this.timer = null;
+      const result = await prisma.notificationMessage.updateMany({
+        where: {
+          status: 'processing',
+          updatedAt: { lt: new Date(Date.now() - staleMs) },
+          ...(busyIds.length > 0 ? { deviceId: { notIn: busyIds } } : {})
+        },
+        data: { status: 'queued' }
+      });
+
+      if (result.count > 0) {
+        logger.warn(
+          { recovered: result.count },
+          'Periodic recovery: mengembalikan pesan processing yang macet (>5 menit) ke queued'
+        );
+      }
+      return result.count;
+    } catch (err) {
+      logger.debug({ err }, 'Periodic stale recovery dilewati');
+      return 0;
     }
   }
 
-  private async tick() {
+  public start(pollIntervalMs = 2000) {
+    if (this.running) return;
+    this.running = true;
+    this.pollIntervalMs = pollIntervalMs;
+
+    if (!this.engineListenerAttached) {
+      this.engineListenerAttached = true;
+      waEngine.on('engine:updating', (updating: boolean) => {
+        this.engineUpdating = updating;
+      });
+      waEngine.registerIdleWaiter((timeoutMs) => this.waitIdle(timeoutMs));
+    }
+
+    void Promise.allSettled([this.loadPersistedPauseState(), this.recoverStuckMessages()]).finally(() => {
+      this.scheduleNext();
+    });
+    logger.info({ pollIntervalMs }, 'NotificationQueueWorker dimulai');
+  }
+
+  /**
+   * Q5: Hentikan worker secara halus dan tunggu pengiriman yang sedang berlangsung selesai.
+   */
+  public async stop(timeoutMs = 15_000) {
+    this.running = false;
+    if (this.timer) {
+      clearTimeout(this.timer);
+      this.timer = null;
+    }
+    await this.waitIdle(timeoutMs);
+  }
+
+  /**
+   * Q5 & Q6: Menunggu seluruh pengiriman in-flight selesai hingga batas timeoutMs.
+   */
+  public async waitIdle(timeoutMs = 15_000) {
+    const deadline = Date.now() + timeoutMs;
+    while (this.inFlight.size > 0 && Date.now() < deadline) {
+      const remaining = Math.max(50, Math.min(500, deadline - Date.now()));
+      await Promise.race([
+        Promise.allSettled([...this.inFlight]),
+        new Promise((resolve) => setTimeout(resolve, remaining))
+      ]);
+    }
+  }
+
+  /**
+   * Q1: Rekursif setTimeout — menjadwalkan tick berikutnya hanya SETELAH tick sebelumnya selesai.
+   */
+  private scheduleNext() {
+    if (!this.running) return;
+    this.timer = setTimeout(async () => {
+      this.timer = null;
+      try {
+        if (!this.paused && !this.engineUpdating) {
+          await this.tick();
+        }
+      } finally {
+        this.scheduleNext();
+      }
+    }, this.pollIntervalMs);
+  }
+
+  private track(promise: Promise<void>) {
+    this.inFlight.add(promise);
+    void promise.finally(() => {
+      this.inFlight.delete(promise);
+    });
+  }
+
+  public async tick() {
     const started = Date.now();
     try {
+      // Q7: Recovery berkala tiap 60 detik untuk pesan processing yang macet > 5 menit
+      if (Date.now() - this.lastRecoveryAt > 60_000) {
+        this.lastRecoveryAt = Date.now();
+        await this.recoverStaleProcessingMessages();
+      }
+
       const connectedDevices = await prisma.waDevice.findMany({
         where: { isActive: true, status: 'connected' }
       });
@@ -150,24 +244,32 @@ class NotificationQueueWorker {
           continue;
         }
 
-        // Ambil 1 pesan berikutnya: prioritas 'high' didahulukan, lalu FIFO (createdAt asc)
-        const nextMsg = await prisma.notificationMessage.findFirst({
-          where: {
-            deviceId: device.id,
-            status: 'queued',
-            AND: [
-              { OR: [{ scheduledAt: null }, { scheduledAt: { lte: new Date() } }] },
-              { OR: [{ nextRetryAt: null }, { nextRetryAt: { lte: new Date() } }] }
-            ]
-          },
-          orderBy: [{ priority: 'asc' }, { createdAt: 'asc' }]
-          // Note: 'high' < 'normal' alphabetically, so asc puts 'high' first!
-        });
-
-        if (!nextMsg) continue;
-
+        // Q1: Set flag SEBELUM await agar tidak pernah ada 2 pengiriman paralel per device
         win.processing = true;
-        void this.processMessage(device, nextMsg.id, win);
+        let startedProcessing = false;
+        try {
+          const nextMsg = await prisma.notificationMessage.findFirst({
+            where: {
+              deviceId: device.id,
+              status: 'queued',
+              AND: [
+                { OR: [{ scheduledAt: null }, { scheduledAt: { lte: new Date() } }] },
+                { OR: [{ nextRetryAt: null }, { nextRetryAt: { lte: new Date() } }] }
+              ]
+            },
+            orderBy: [{ priority: 'asc' }, { createdAt: 'asc' }]
+            // Note: 'high' < 'normal' alphabetically, so asc puts 'high' first!
+          });
+
+          if (!nextMsg) continue;
+
+          startedProcessing = true;
+          this.track(this.processMessage(device, nextMsg.id, win));
+        } finally {
+          if (!startedProcessing) {
+            win.processing = false;
+          }
+        }
       }
     } catch (err) {
       logger.debug({ err }, 'Queue worker tick dilewati');
@@ -184,6 +286,45 @@ class NotificationQueueWorker {
       this.deviceWindows.set(deviceId, win);
     }
     return win;
+  }
+
+  private async sendByType(
+    sock: WASocket,
+    jid: string,
+    msg: { messageType: string; content: string; mediaUrl: string | null; mediaFilename: string | null }
+  ) {
+    if (msg.messageType === 'image' && msg.mediaUrl) {
+      const mediaBuffer = await this.resolveMediaPayload(msg.mediaUrl);
+      return sock.sendMessage(jid, {
+        image: mediaBuffer,
+        caption: msg.content
+      });
+    }
+    if (msg.messageType === 'document' && msg.mediaUrl) {
+      const mediaBuffer = await this.resolveMediaPayload(msg.mediaUrl);
+      return sock.sendMessage(jid, {
+        document: mediaBuffer,
+        fileName: msg.mediaFilename ?? 'dokumen',
+        mimetype: 'application/octet-stream',
+        caption: msg.content
+      });
+    }
+    return sock.sendMessage(jid, { text: msg.content });
+  }
+
+  public async withDbRetry<T>(fn: () => Promise<T>, attempts = 3, baseDelayMs = 500): Promise<T> {
+    let lastErr: unknown;
+    for (let i = 0; i < attempts; i++) {
+      try {
+        return await fn();
+      } catch (err) {
+        lastErr = err;
+        if (i < attempts - 1) {
+          await new Promise((resolve) => setTimeout(resolve, baseDelayMs * (i + 1)));
+        }
+      }
+    }
+    throw lastErr;
   }
 
   private async processMessage(
@@ -208,59 +349,72 @@ class NotificationQueueWorker {
         return;
       }
 
-      let jid = toWhatsAppJid(msg.recipientPhone);
+      // Q4: Fase 1 — Pengiriman Baileys (hanya error kirim yang boleh masuk retry/backoff)
+      let sentResult: Awaited<ReturnType<WASocket['sendMessage']>>;
       try {
-        const waCheck = await sock.onWhatsApp(msg.recipientPhone);
-        const first = waCheck?.[0];
-        if (first && !first.exists) {
-          await this.scheduleRetryOrFail(msg, `Nomor ${msg.recipientPhone} tidak terdaftar di WhatsApp`, false);
-          return;
+        let jid = toWhatsAppJid(msg.recipientPhone);
+        try {
+          const waCheck = await sock.onWhatsApp(msg.recipientPhone);
+          const first = waCheck?.[0];
+          if (first && !first.exists) {
+            await this.scheduleRetryOrFail(msg, `Nomor ${msg.recipientPhone} tidak terdaftar di WhatsApp`, false);
+            return;
+          }
+          if (first?.jid) {
+            jid = first.jid;
+          }
+        } catch (checkErr) {
+          logger.warn(
+            { err: checkErr, phone: msg.recipientPhone },
+            'onWhatsApp lookup dilewati, lanjut kirim ke JID default'
+          );
         }
-        if (first?.jid) {
-          jid = first.jid;
-        }
-      } catch (checkErr) {
-        logger.warn({ err: checkErr, phone: msg.recipientPhone }, 'onWhatsApp lookup dilewati, lanjut kirim ke JID default');
+
+        sentResult = await this.sendByType(sock, jid, msg);
+      } catch (sendErr) {
+        const errorMsg = sendErr instanceof Error ? sendErr.message : 'Gagal mengirim pesan WhatsApp';
+        logger.error(
+          { err: sendErr, messageId, recipientPhone: msg.recipientPhone },
+          'Gagal mengirim pesan via Baileys'
+        );
+        const isPermanent = /not registered|tidak terdaftar|invalid jid|bad media|unsupported/i.test(errorMsg);
+        await this.scheduleRetryOrFail(msg, errorMsg, !isPermanent);
+        return;
       }
 
-      let sentResult;
-      if (msg.messageType === 'image' && msg.mediaUrl) {
-        const mediaBuffer = await this.resolveMediaPayload(msg.mediaUrl);
-        sentResult = await sock.sendMessage(jid, {
-          image: mediaBuffer,
-          caption: msg.content
-        });
-      } else if (msg.messageType === 'document' && msg.mediaUrl) {
-        const mediaBuffer = await this.resolveMediaPayload(msg.mediaUrl);
-        sentResult = await sock.sendMessage(jid, {
-          document: mediaBuffer,
-          fileName: msg.mediaFilename ?? 'dokumen',
-          mimetype: 'application/octet-stream',
-          caption: msg.content
-        });
-      } else {
-        sentResult = await sock.sendMessage(jid, { text: msg.content });
-      }
-
+      // Q4: Fase 2 — Pesan SUDAH terkirim! JANGAN pernah kembalikan ke 'queued' jika DB gagal.
       const waMessageId = sentResult?.key?.id ?? null;
       const sentAt = new Date();
 
-      await prisma.notificationMessage.update({
-        where: { id: msg.id },
-        data: {
-          status: 'sent',
-          sentAt,
-          waMessageId,
-          lastError: null
-        }
-      });
+      try {
+        await this.withDbRetry(() =>
+          prisma.notificationMessage.update({
+            where: { id: msg.id },
+            data: {
+              status: 'sent',
+              sentAt,
+              waMessageId,
+              lastError: null
+            }
+          })
+        );
+      } catch (dbErr) {
+        logger.error(
+          { err: dbErr, messageId: msg.id, waMessageId },
+          'KRITIS: Pesan sudah terkirim ke WhatsApp namun gagal memperbarui status sent di DB (tidak di-retry untuk cegah duplikat)'
+        );
+      }
 
-      await prisma.messageLog.create({
-        data: {
-          messageId: msg.id,
-          status: 'sent',
-          detail: `Terkirim melalui WhatsApp (waMessageId: ${waMessageId ?? '-'})`
-        }
+      await this.withDbRetry(() =>
+        prisma.messageLog.create({
+          data: {
+            messageId: msg.id,
+            status: 'sent',
+            detail: `Terkirim melalui WhatsApp (waMessageId: ${waMessageId ?? '-'})`
+          }
+        })
+      ).catch((logErr) => {
+        logger.error({ err: logErr, messageId: msg.id }, 'Gagal mencatat MessageLog (pesan tetap terkirim)');
       });
 
       win.timestamps.push(Date.now());
@@ -287,13 +441,7 @@ class NotificationQueueWorker {
       const jitterMs = min + Math.floor(Math.random() * (max - min + 1));
       await new Promise((resolve) => setTimeout(resolve, jitterMs));
     } catch (err) {
-      const errorMsg = err instanceof Error ? err.message : 'Gagal mengirim pesan WhatsApp';
-      logger.error({ err, messageId, recipientPhone: (await prisma.notificationMessage.findUnique({ where: { id: messageId }, select: { recipientPhone: true } }))?.recipientPhone }, 'Gagal mengirim pesan via Baileys');
-      const isPermanent = /not registered|tidak terdaftar|invalid jid|bad media|unsupported/i.test(errorMsg);
-      const msg = await prisma.notificationMessage.findUnique({ where: { id: messageId } });
-      if (msg) {
-        await this.scheduleRetryOrFail(msg, errorMsg, !isPermanent);
-      }
+      logger.error({ err, messageId }, 'Kesalahan tak terduga saat memproses antrean');
     } finally {
       win.processing = false;
     }
@@ -311,7 +459,15 @@ class NotificationQueueWorker {
    * SRS 6.4: Auto-Retry & Exponential Backoff (+30s, +2m, +5m)
    */
   private async scheduleRetryOrFail(
-    msg: { id: string; deviceId: string; retryCount: number; maxRetries: number; apiClientId: string | null; recipientPhone: string; externalRefId: string | null },
+    msg: {
+      id: string;
+      deviceId: string;
+      retryCount: number;
+      maxRetries: number;
+      apiClientId: string | null;
+      recipientPhone: string;
+      externalRefId: string | null;
+    },
     errorMsg: string,
     transient: boolean
   ) {
@@ -374,4 +530,3 @@ class NotificationQueueWorker {
 }
 
 export const notificationWorker = new NotificationQueueWorker();
-

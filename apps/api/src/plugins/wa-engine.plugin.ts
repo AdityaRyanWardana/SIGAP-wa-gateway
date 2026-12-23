@@ -39,7 +39,12 @@ class WaEngineManager extends EventEmitter {
   private updating = false;
   private autoPatchTimer: ReturnType<typeof setInterval> | null = null;
   private autoPatchStartupTimer: ReturnType<typeof setTimeout> | null = null;
+  private waitForWorkerIdle: ((timeoutMs: number) => Promise<void>) | null = null;
   private readonly apiDir = path.resolve(import.meta.dir, '../..');
+
+  public registerIdleWaiter(fn: (timeoutMs: number) => Promise<void>) {
+    this.waitForWorkerIdle = fn;
+  }
 
   constructor() {
     super();
@@ -282,7 +287,7 @@ class WaEngineManager extends EventEmitter {
       }
     });
 
-    // Update status pesan delivered / read dari WhatsApp server
+    // Q3: Update status pesan delivered / read monoton & tahan race condition
     sock.ev.on('messages.update', async (updates) => {
       for (const item of updates) {
         const waId = item.key.id;
@@ -292,28 +297,71 @@ class WaEngineManager extends EventEmitter {
         const mappedStatus = statusNum === 3 ? 'delivered' : statusNum >= 4 ? 'read' : null;
         if (!mappedStatus) continue;
 
-        const msg = await prisma.notificationMessage.findFirst({ where: { waMessageId: waId } });
-        if (!msg) continue;
-
-        await prisma.notificationMessage.update({
-          where: { id: msg.id },
-          data: { status: mappedStatus }
-        });
-        await prisma.messageLog.create({
-          data: {
-            messageId: msg.id,
-            status: mappedStatus,
-            detail: `Status diperbarui dari server WhatsApp (${mappedStatus})`
-          }
-        });
-        void dispatchWebhookEvent(
-          mappedStatus === 'delivered' ? 'message.delivered' : 'message.read',
-          { messageId: msg.id, status: mappedStatus, recipientPhone: msg.recipientPhone },
-          msg.apiClientId,
-          msg.id
-        );
+        void this.applyReceipt(waId, mappedStatus);
       }
     });
+  }
+
+  private static readonly RECEIPT_ALLOWED_PREV: Record<'delivered' | 'read', string[]> = {
+    delivered: ['sent'],
+    read: ['sent', 'delivered']
+  };
+
+  /**
+   * Q3: Terapkan receipt delivered/read secara monoton (sent -> delivered -> read)
+   * dengan retry lookup singkat jika event datang lebih cepat dari update DB worker.
+   */
+  public async applyReceipt(
+    waId: string,
+    mapped: 'delivered' | 'read',
+    attempt = 0,
+    retryDelayMs = 1500
+  ): Promise<boolean> {
+    try {
+      const msg = await prisma.notificationMessage.findFirst({
+        where: { waMessageId: waId },
+        select: { id: true, recipientPhone: true, apiClientId: true }
+      });
+
+      if (!msg) {
+        if (attempt < 3) {
+          setTimeout(() => {
+            void this.applyReceipt(waId, mapped, attempt + 1, retryDelayMs);
+          }, retryDelayMs);
+        }
+        return false;
+      }
+
+      const updated = await prisma.notificationMessage.updateMany({
+        where: {
+          id: msg.id,
+          status: { in: WaEngineManager.RECEIPT_ALLOWED_PREV[mapped] }
+        },
+        data: { status: mapped }
+      });
+
+      if (updated.count === 0) return false; // sudah pada status sama atau lebih maju
+
+      await prisma.messageLog.create({
+        data: {
+          messageId: msg.id,
+          status: mapped,
+          detail: `Status diperbarui dari server WhatsApp (${mapped})`
+        }
+      });
+
+      void dispatchWebhookEvent(
+        mapped === 'delivered' ? 'message.delivered' : 'message.read',
+        { messageId: msg.id, status: mapped, recipientPhone: msg.recipientPhone },
+        msg.apiClientId,
+        msg.id
+      );
+
+      return true;
+    } catch (err) {
+      logger.warn({ err, waId, mapped, attempt }, 'Gagal memproses receipt status WhatsApp');
+      return false;
+    }
   }
 
   public async disconnectDevice(deviceId: string, clearCredentials = true): Promise<void> {
@@ -642,6 +690,12 @@ class WaEngineManager extends EventEmitter {
 
         await this.loadInstalledBaileysVersion();
         logger.info({ newVersion: this.currentBaileysVersion }, 'Library Baileys berhasil diperbarui di disk');
+      }
+
+      // Q6: Tunggu pengiriman aktif di queue worker selesai sebelum menutup socket & reset processing
+      if (this.waitForWorkerIdle) {
+        logger.info('Menunggu pengiriman pesan aktif selesai sebelum restart engine Baileys...');
+        await this.waitForWorkerIdle(15_000);
       }
 
       // 3. Tutup socket secara halus tanpa menghapus kredensial di WA_SESSION_DIR

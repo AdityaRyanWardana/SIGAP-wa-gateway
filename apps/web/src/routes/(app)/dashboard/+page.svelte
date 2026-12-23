@@ -330,20 +330,6 @@
             ? 'Updating'
             : `${health.engine.connectedSessions}/${health.engine.activeDevices} tersambung`
         )}
-        {@render serviceBadge(
-          'Worker',
-          health.worker.level,
-          health.worker.paused
-            ? 'Dijeda'
-            : health.worker.level === 'down'
-              ? 'Macet'
-              : 'Online'
-        )}
-        {@render serviceBadge(
-          'MariaDB',
-          health.database.level,
-          health.database.latencyMs !== null ? `${health.database.latencyMs} ms` : 'Offline'
-        )}
       {:else}
         <span class="text-xs text-light-on-surface-variant">Memuat status layanan...</span>
       {/if}

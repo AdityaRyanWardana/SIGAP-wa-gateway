@@ -190,6 +190,7 @@ model NotificationMessage {
   @@index([status, createdAt])
   @@index([recipientPhone])
   @@index([externalRefId])
+  @@index([waMessageId])
   @@map("notification_messages")
 }
 

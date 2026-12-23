@@ -16,3 +16,21 @@ app.listen(appConfig.port, () => {
   notificationWorker.start(2000);
 });
 
+let shuttingDown = false;
+const shutdown = async (signal: string) => {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  logger.info({ signal }, 'Menerima sinyal shutdown, menghentikan worker dan scheduler secara halus...');
+  try {
+    waEngine.stopAutoPatchScheduler();
+    await notificationWorker.stop(15_000);
+    await app.stop();
+  } catch (err) {
+    logger.error({ err }, 'Kesalahan saat graceful shutdown');
+  } finally {
+    process.exit(0);
+  }
+};
+
+process.once('SIGTERM', () => void shutdown('SIGTERM'));
+process.once('SIGINT', () => void shutdown('SIGINT'));

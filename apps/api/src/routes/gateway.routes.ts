@@ -271,34 +271,36 @@ export const gatewayRoutes = new Elysia({ prefix: '/api/v1/gateway', tags: ['Ext
     const ip = server?.requestIP(request)?.address ?? null;
     const { client } = await authenticateApiKey(request, ip);
 
-    const msg = await prisma.notificationMessage.findFirst({
-      where: { id: params.id, apiClientId: client.id }
+    // Q2: Cancel atomik berbasis kondisi status 'queued'
+    const result = await prisma.notificationMessage.updateMany({
+      where: { id: params.id, apiClientId: client.id, status: 'queued' },
+      data: { status: 'cancelled' }
     });
-    if (!msg) {
-      throw new AppError('Pesan tidak ditemukan.', 404, ERROR_CODES.NOT_FOUND);
-    }
-    if (msg.status !== 'queued') {
+
+    if (result.count === 0) {
+      const exists = await prisma.notificationMessage.findFirst({
+        where: { id: params.id, apiClientId: client.id },
+        select: { status: true }
+      });
+      if (!exists) {
+        throw new AppError('Pesan tidak ditemukan.', 404, ERROR_CODES.NOT_FOUND);
+      }
       throw new AppError(
-        'Hanya pesan berstatus queued yang dapat dibatalkan.',
+        `Pesan sudah berstatus ${exists.status} dan tidak dapat dibatalkan.`,
         400,
         ERROR_CODES.MESSAGE_NOT_CANCELLABLE
       );
     }
 
-    await prisma.notificationMessage.update({
-      where: { id: msg.id },
-      data: { status: 'cancelled' }
-    });
-
     await prisma.messageLog.create({
       data: {
-        messageId: msg.id,
+        messageId: params.id,
         status: 'cancelled',
         detail: `Dibatalkan melalui REST API oleh klien "${client.nama}"`
       }
     });
 
-    return ok({ messageId: msg.id, status: 'cancelled' }, 'Pesan berhasil dibatalkan');
+    return ok({ messageId: params.id, status: 'cancelled' }, 'Pesan berhasil dibatalkan');
   })
   .get('/devices/status', async ({ request, server }) => {
     const ip = server?.requestIP(request)?.address ?? null;

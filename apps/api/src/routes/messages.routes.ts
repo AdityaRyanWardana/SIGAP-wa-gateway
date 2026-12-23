@@ -218,20 +218,9 @@ export const messagesRoutes = new Elysia({ prefix: '/api/v1/messages', tags: ['N
     const authUser = await authenticateRequest(request, (tok) => jwt.verify(tok));
     assertPermission(authUser, PERMISSIONS.NOTIFIKASI_MANAGE);
 
-    const msg = await prisma.notificationMessage.findUnique({ where: { id: params.id } });
-    if (!msg) {
-      throw new AppError('Pesan tidak ditemukan.', 404, ERROR_CODES.NOT_FOUND);
-    }
-    if (msg.status !== 'failed') {
-      throw new AppError(
-        'Hanya pesan berstatus failed yang dapat di-retry secara manual.',
-        400,
-        ERROR_CODES.MESSAGE_NOT_RETRYABLE
-      );
-    }
-
-    await prisma.notificationMessage.update({
-      where: { id: msg.id },
+    // Q2: Update atomik berbasis kondisi status 'failed'
+    const result = await prisma.notificationMessage.updateMany({
+      where: { id: params.id, status: 'failed' },
       data: {
         status: 'queued',
         retryCount: 0,
@@ -240,45 +229,64 @@ export const messagesRoutes = new Elysia({ prefix: '/api/v1/messages', tags: ['N
       }
     });
 
+    if (result.count === 0) {
+      const exists = await prisma.notificationMessage.findUnique({
+        where: { id: params.id },
+        select: { status: true }
+      });
+      if (!exists) {
+        throw new AppError('Pesan tidak ditemukan.', 404, ERROR_CODES.NOT_FOUND);
+      }
+      throw new AppError(
+        `Pesan sudah berstatus ${exists.status} dan tidak dapat di-retry secara manual.`,
+        400,
+        ERROR_CODES.MESSAGE_NOT_RETRYABLE
+      );
+    }
+
     await prisma.messageLog.create({
       data: {
-        messageId: msg.id,
+        messageId: params.id,
         status: 'queued',
         detail: `Retry manual dipicu oleh ${authUser.email}`
       }
     });
 
-    return ok({ id: msg.id, status: 'queued' }, 'Pesan dijadwalkan ulang untuk dikirim');
+    return ok({ id: params.id, status: 'queued' }, 'Pesan dijadwalkan ulang untuk dikirim');
   })
   .post('/:id/cancel', async ({ request, params, jwt }) => {
     const authUser = await authenticateRequest(request, (tok) => jwt.verify(tok));
     assertPermission(authUser, PERMISSIONS.NOTIFIKASI_MANAGE);
 
-    const msg = await prisma.notificationMessage.findUnique({ where: { id: params.id } });
-    if (!msg) {
-      throw new AppError('Pesan tidak ditemukan.', 404, ERROR_CODES.NOT_FOUND);
-    }
-    if (msg.status !== 'queued') {
+    // Q2: Cancel atomik berbasis kondisi status 'queued' (mencegah race dengan worker)
+    const result = await prisma.notificationMessage.updateMany({
+      where: { id: params.id, status: 'queued' },
+      data: { status: 'cancelled' }
+    });
+
+    if (result.count === 0) {
+      const exists = await prisma.notificationMessage.findUnique({
+        where: { id: params.id },
+        select: { status: true }
+      });
+      if (!exists) {
+        throw new AppError('Pesan tidak ditemukan.', 404, ERROR_CODES.NOT_FOUND);
+      }
       throw new AppError(
-        'Hanya pesan berstatus queued yang dapat dibatalkan.',
+        `Pesan sudah berstatus ${exists.status} dan tidak dapat dibatalkan.`,
         400,
         ERROR_CODES.MESSAGE_NOT_CANCELLABLE
       );
     }
 
-    await prisma.notificationMessage.update({
-      where: { id: msg.id },
-      data: { status: 'cancelled' }
-    });
-
     await prisma.messageLog.create({
       data: {
-        messageId: msg.id,
+        messageId: params.id,
         status: 'cancelled',
         detail: `Dibatalkan melalui Web Panel oleh ${authUser.email}`
       }
     });
 
-    return ok({ id: msg.id, status: 'cancelled' }, 'Pesan dalam antrean berhasil dibatalkan');
+    return ok({ id: params.id, status: 'cancelled' }, 'Pesan dalam antrean berhasil dibatalkan');
   });
 
